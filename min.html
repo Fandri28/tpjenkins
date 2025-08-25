@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <title>Système d'inéquations avec D3.js</title>
+  <script src="js/d3.v7.min.js" ></script>
+  <script src="min.js" ></script>
+  
+  <style>
+    body {
+  display: flex;
+  justify-content: center;
+  padding: 20px;
+  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+  background-color: #f5f5f5;
+  color: #333;
+  flex-wrap: wrap;
+}
+
+.left-section {
+  max-width: 600px;
+  margin-right: 40px;
+  background: #ffffff;
+  padding: 20px;
+  border-radius: 8px;
+  box-shadow: 0 0 10px rgba(0, 0, 0, 0.08);
+}
+
+h2 {
+  color: #444;
+  margin-bottom: 10px;
+}
+
+input[type="number"] {
+  width: 60px;
+  margin: 5px 8px 5px 0;
+  padding: 6px 8px;
+  font-size: 1rem;
+  border: 1px solid #bbb;
+  border-radius: 4px;
+  background-color: #f0f0f0;
+  color: #222;
+}
+
+input[type="number"]:focus {
+  background-color: #e2e2e2;
+  outline: none;
+}
+
+button {
+  padding: 8px 18px;
+  font-size: 1rem;
+  background-color: #007acc;
+  border: none;
+  border-radius: 4px;
+  color: white;
+  cursor: pointer;
+  margin-top: 8px;
+}
+
+button:hover {
+  background-color: #005fa3;
+}
+
+select {
+  margin-left: 8px;
+  font-size: 1rem;
+  padding: 5px;
+  background: #f0f0f0;
+  border-radius: 4px;
+  border: 1px solid #bbb;
+}
+
+table {
+  border-collapse: collapse;
+  width: 100%;
+  margin-top: 20px;
+}
+
+th, td {
+  border: 1px solid #999;
+  padding: 8px 12px;
+  text-align: center;
+}
+
+thead th {
+  background-color: #d9d9d9;
+}
+
+#solution_finale, #legende {
+  font-size: 1rem;
+  margin-top: 15px;
+  color: #222;
+  user-select: text;
+}
+
+svg {
+  border: 1px solid #999;
+  background-color: #fff;
+  box-shadow: 1px 1px 4px rgba(0,0,0,0.1);
+  margin-top: 10px;
+  max-width: 100%;
+  height: auto;
+}
+
+.constraint {
+  margin-bottom: 6px;
+}
+
+   
+    .left-section {
+      max-width: 600px;
+    }
+    h2 { color: #555; margin-bottom: 10px; }
+    input[type="number"] {
+      width: 60px;
+      margin: 5px 8px 5px 0;
+      padding: 6px 8px;
+      font-size: 1rem;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+      background-color: #e6e6e6;
+    }
+    input[type="number"]:focus { background-color: #d0d0d0; outline: none; }
+    button {
+      padding: 8px 18px;
+      font-size: 1rem;
+      background-color: #007acc;
+      border: none;
+      border-radius: 4px;
+      color: white;
+      cursor: pointer;
+      margin-top: 8px;
+    }
+    button:hover { background-color: #005fa3; }
+    select {
+      margin-left: 8px;
+      font-size: 1rem;
+      padding: 5px;
+    }
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      margin-top: 20px;
+    }
+    th, td {
+      border: 1px solid #999;
+      padding: 8px 12px;
+      text-align: center;
+    }
+    thead th { background-color: #bfbfbf; }
+    #solution_finale, #legende {
+      font-size: 1rem;
+      margin-top: 15px;
+      color: #222;
+      user-select: text;
+    }
+    svg {
+      border: 1px solid #999;
+      background-color: #fff;
+      box-shadow: 1px 1px 4px rgba(0,0,0,0.1);
+      margin-top: 10px;
+      max-width: 100%;
+      height: auto;
+    }
+    .constraint { margin-bottom: 6px; }
+
+    /* Sidebar fixe */
+    nav.sidebar {
+      position: fixed;
+      left: 0;
+      top: 0;
+      width: 220px;
+      height: 100vh;
+      background-color: #222f3e;
+      padding: 20px;
+      box-sizing: border-box;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      color: #fff;
+      box-shadow: 2px 0 5px rgba(0,0,0,0.2);
+      z-index: 1000;
+    }
+
+    nav.sidebar h2 {
+      margin: 0 0 15px 0;
+      font-weight: 700;
+      font-size: 1.5rem;
+      color: #74b9ff;
+      user-select: none;
+    }
+
+    nav.sidebar a {
+      color: #dfe6e9;
+      text-decoration: none;
+      font-size: 1.1rem;
+      padding: 10px 12px;
+      border-radius: 6px;
+      transition: background-color 0.3s ease;
+      user-select: none;
+    }
+
+    nav.sidebar a:hover {
+      background-color: #74b9ff;
+      color: #222f3e;
+    }
+
+  </style>
+</head>
+<body>
+<nav class="sidebar">
+    <h2>Menu</h2>
+    <a href="/index.html" title="Accueil">Maximisation</a>
+  </nav>
+
+<div class="left-section">
+  <h2>Création d'équations</h2>
+
+  <div id="constraints">
+    <div class="constraint">
+      <input type="number" class="a" value="4"> x₁ +
+      <input type="number" class="b" value="-3"> x₂
+      <select class="sign"><option value="<=">≤</option><option value=">=">≥</option></select>
+      <input type="number" class="e" value="2">
+    </div>
+    <div class="constraint">
+      <input type="number" class="a" value="-2"> x₁ +
+      <input type="number" class="b" value="1"> x₂
+      <select class="sign"><option value="<=">≤</option><option value=">=">≥</option></select>
+      <input type="number" class="e" value="1">
+    </div>
+    <div class="constraint">
+      <input type="number" class="a" value="-6"> x₁ +
+      <input type="number" class="b" value="14"> x₂
+      <select class="sign"><option value="<=">≤</option><option value=">=">≥</option></select>
+      <input type="number" class="e" value="35">
+    </div>
+  </div>
+
+  <button onclick="ajouterContrainte()">+ Ajouter une contrainte</button>
+
+  <div style="margin-top:12px;">
+    Min ( <input type="number" id="c1" value="3"> x₁ + <input type="number" id="c2" value="2"> x₂ )
+  </div>
+
+  <button onclick="afficherEquations()">Afficher</button>
+  <button id="btnGraphe" style="display:none;" onclick="showGraph()">Graphe</button>
+
+  <table>
+    <thead>
+      <tr><th>Équation</th><th>Coord. 1</th><th>Coord. 2</th><th>Coord. 3</th></tr>
+    </thead>
+    <tbody id="tableBody">
+      <tr><td id="objectif_txt" style="font-weight:bold;"></td><td id="obj_coord1"></td><td id="obj_coord2"></td><td id="obj_coord3"></td></tr>
+    </tbody>
+  </table>
+
+  <div id="solution_finale"></div>
+</div>
+<div>
+  <svg id="repere" width="450" height="450"></svg>
+  <div id="legende" style="margin-top:10px; display: flex; flex-direction: column; gap: 5px;"></div>
+</div>
+
+<script src="js/graphe.js"></script>
+<script>
+function genererCoordonnees(a, b, e, echelle = 1) {
+  const coords = [];
+  if (b !== 0) {
+    coords.push(`(0.00, ${(e / b * echelle).toFixed(2)})`);
+    coords.push(`(1.00, ${((e - a * 1) / b * echelle).toFixed(2)})`);
+    coords.push(`(2.00, ${((e - a * 2) / b * echelle).toFixed(2)})`);
+  } else if (a !== 0) {
+    coords.push(`(${(e / a * echelle).toFixed(2)}, 0.00)`);
+    coords.push(`(${((e - b * 1) / a * echelle).toFixed(2)}, 1.00)`);
+    coords.push(`(${((e - b * 2) / a * echelle).toFixed(2)}, 2.00)`);
+  } else {
+    coords.push(`(0.00, 0.00)`, `(0.00, 0.00)`, `(0.00, 0.00)`);
+  }
+  return coords;
+}
+
+function ajouterContrainte() {
+  const div = document.createElement("div");
+  div.className = "constraint";
+  div.innerHTML = `
+    <input type="number" class="a" value="0"> x₁ +
+    <input type="number" class="b" value="0"> x₂
+    <select class="sign">
+      <option value="<=">≤</option>
+      <option value=">=">≥</option>
+    </select>
+    <input type="number" class="e" value="0">
+  `;
+  document.getElementById("constraints").appendChild(div);
+}
+
+function calculerEchelle(contraintes) {
+  let maxVal = 0;
+  contraintes.forEach(({ a, b, e }) => {
+    if (a !== 0) maxVal = Math.max(maxVal, Math.abs(e / a));
+    if (b !== 0) maxVal = Math.max(maxVal, Math.abs(e / b));
+  });
+
+  if (maxVal <= 15) return 1;
+  if (maxVal <= 50) return 2;
+  if (maxVal <= 100) return 5;
+  if (maxVal <= 500) return 10;
+  if (maxVal <= 1000) return 25;
+  return 50;
+}
+
+function getRandomColor() {
+  return `hsl(${Math.floor(Math.random() * 360)}, 80%, 50%)`;
+}
+
+function afficherEquations() {
+
+   document.querySelectorAll("input[type='number']").forEach(input => {
+    if (input.value.trim() === "") input.value = "0";
+  });
+
+  const contraintes = [];
+  const rows = document.querySelectorAll(".constraint");
+  const tableBody = document.getElementById("tableBody");
+  const legende = document.getElementById("legende");
+
+  tableBody.innerHTML = "";
+  legende.innerHTML = "";
+
+  rows.forEach((row) => {
+    const a = parseFloat(row.querySelector(".a").value);
+    const b = parseFloat(row.querySelector(".b").value);
+    const e = parseFloat(row.querySelector(".e").value);
+    const sign = row.querySelector(".sign").value;
+    contraintes.push({ a, b, e, sign });
+  });
+
+  const echelle = calculerEchelle(contraintes);
+
+  contraintes.forEach(({ a, b, e }, index) => {
+    const color = getRandomColor();
+    const coords = genererCoordonnees(a, b, e, echelle);
+
+    const tr = document.createElement("tr");
+    tr.innerHTML = `
+      <td>${a.toFixed(2)}x₁ + ${b.toFixed(2)}x₂ = ${e.toFixed(2)}</td>
+      <td>${coords[0]}</td>
+      <td>${coords[1]}</td>
+      <td>${coords[2]}</td>
+    `;
+    tableBody.appendChild(tr);
+
+    const legendItem = document.createElement("div");
+    legendItem.innerHTML = `<span style="display:inline-block;width:14px;height:14px;background:${color};margin-right:6px;"></span> Éq ${index + 1}`;
+    legende.appendChild(legendItem);
+  });
+
+  const c1 = parseFloat(document.getElementById("c1").value);
+  const c2 = parseFloat(document.getElementById("c2").value);
+ const maxZ = Math.ceil(Math.max(...contraintes.map(({ a, b, e }) =>
+  Math.max(
+    a !== 0 ? Math.abs(e / a) : 0,
+    b !== 0 ? Math.abs(e / b) : 0
+  )
+)));
+
+const baseX = Math.floor(maxZ / 2);
+
+const coordsObjMin = [
+  `(${baseX.toFixed(2)}, 0.00)`,
+  `(${(baseX + 1).toFixed(2)}, 1.00)`,
+  `(${(baseX + 2).toFixed(2)}, 2.00)`
+];
+
+const trObjZero = document.createElement("tr");
+trObjZero.innerHTML = `
+  <td style="font-weight:bold;"> ${c1.toFixed(2)}x₁ + ${c2.toFixed(2)}x₂ = 0</td>
+  <td>${coordsObjMin[0]}</td>
+  <td>${coordsObjMin[1]}</td>
+  <td>${coordsObjMin[2]}</td>
+`;
+tableBody.appendChild(trObjZero);
+
+  document.getElementById("btnGraphe").style.display = "inline-block";
+}
+</script>
+
+</body>
+</html>
